@@ -8,5 +8,8 @@
     "/ars-lit-review 幫我把這些文獻整理成文獻回顧",
     "/taiwan-literature 搜尋「自主學習」相關的 TSSCI 教育期刊論文",
     "/taiwan-policy-news 整理教育部近一年有關數位學習的政策新聞"
-  ]
+  ],
+  "license": "CC-BY-NC-4.0",
+  "repository": "https://github.com/Richie1129/academic-research-skills-antigravity",
+  "homepage": "https://github.com/Imbad0202/academic-research-skills"
 }

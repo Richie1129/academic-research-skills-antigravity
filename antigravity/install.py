@@ -9,6 +9,8 @@ Layouts
             global    -> ~/.gemini/config/{skills,agents,rules}/ + ~/.gemini/config/ars-runtime/
             workspace -> <workspace>/.agents/{skills,agents,rules}/ + <workspace>/.agents/ars-runtime/
           Use loose if your Antigravity surface does not load plugins from those folders.
+  --bundle DIR  only build a self-contained plugin folder (with ars-runtime) in DIR, for
+          Antigravity's own `agy plugin install DIR/academic-research-skills-agy`.
 
 The installer writes the absolute ARS_ROOT path into every SKILL.md, agent and rule
 (replacing the __ARS_ROOT__ placeholder) and records what it installed in
@@ -142,6 +144,20 @@ def install(args):
           "(only if you want ARS's Python gates; see README).")
 
 
+def bundle(args):
+    """Build a self-contained plugin folder (with ars-runtime) for `agy plugin install <folder>`
+    or for copying into a plugins folder by hand. Placeholders stay; skills then use the
+    relative ARS_ROOT rule (<skill folder>/../../ars-runtime)."""
+    out = Path(args.bundle).expanduser().resolve() / NAME
+    copy_tree(HERE, out, args.force, args.dry_run,
+              ignore=shutil.ignore_patterns("ars-runtime", "runtime-overlay", "__pycache__", "*.pyc", MANIFEST))
+    stage_runtime(out / "ars-runtime", args.dry_run)
+    if not args.dry_run:
+        print(f"\nBundle ready: {out}")
+        print(f"Install it natively:  agy plugin install \"{out}\"")
+        print("or copy that folder into ~/.gemini/config/plugins/ (or <project>/.agents/plugins/).")
+
+
 def uninstall(args):
     base = base_dir(args.scope, args.workspace)
     for m in (base / "plugins" / NAME / MANIFEST, base / "ars-runtime" / MANIFEST):
@@ -164,8 +180,13 @@ def main():
     ap.add_argument("--force", action="store_true", help="replace an existing installation")
     ap.add_argument("--dry-run", action="store_true", help="show what would happen")
     ap.add_argument("--uninstall", action="store_true", help="remove a previous installation")
+    ap.add_argument("--bundle", metavar="DIR",
+                    help="only build a self-contained plugin folder in DIR (for `agy plugin install`); installs nothing")
     args = ap.parse_args()
-    (uninstall if args.uninstall else install)(args)
+    if args.bundle:
+        bundle(args)
+    else:
+        (uninstall if args.uninstall else install)(args)
 
 
 if __name__ == "__main__":
