@@ -41,6 +41,7 @@ for non-commercial use only. It is not endorsed by the original author or by Goo
 
 ### GitHub repository layout only
 - The repository root `README.md` gets a short note at the top pointing to `antigravity/`. The adaptation lives in `antigravity/`; `install.py` builds `ars-runtime` from the repository root and applies `runtime-overlay/`.
+- `scripts/check_v3_10_134_write_scope.py` (upstream CI lint) skips the top-level `antigravity/` folder in its I5 agent-roster scan. Antigravity subagents are not governed by the Claude Code write-scope hook that this lint protects, so without the skip the inherited Spec Consistency workflow fails on this repository.
 
 ### Removed from the runtime copy
 `.git`, `.github`, `.claude`, `.claude-plugin`, `hooks/`, `evals/`, `tests/`,

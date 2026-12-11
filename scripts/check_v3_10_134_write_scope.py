@@ -193,6 +193,11 @@ def run_checks() -> list[str]:
     for md in REPO_ROOT.glob("**/agents/*.md"):
         if ".git" in md.parts:
             continue
+        # Antigravity adaptation (not upstream): antigravity/agents/ holds Antigravity
+        # subagents, which this Claude Code write-scope hook never governs. Skip only
+        # that top-level folder; every other path is checked as before.
+        if md.relative_to(REPO_ROOT).parts[0] == "antigravity":
+            continue
         # .as_posix() so the comparison uses `/` on every OS (the rosters use `/`).
         rel = md.relative_to(REPO_ROOT).as_posix()
         if rel in declared:
