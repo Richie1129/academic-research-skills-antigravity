@@ -34,67 +34,60 @@ academic-research-skills-agy/
 
 ## 2. 安裝
 
-### 先說明：為什麼不能直接 `agy plugin install` 這個 GitHub repo
+### 建議做法：clone 之後用 `install.py` 安裝
 
-Antigravity 官方的安裝指令是 `agy plugin install`（CLI 與 App），可以接本機資料夾或 GitHub 網址；IDE 則是把外掛資料夾放進外掛目錄。外掛必須是**一個自給自足的資料夾**：`plugin.json`、`skills/`、`agents/`、`rules/` 放在資料夾最上層，安裝後放在 `~/.gemini/config/plugins/<外掛名稱>/`，而且是唯讀。（依 2026 年 12 月 antigravity.google 的 Plugins 與 Build plugins 文件。）
-
-這個 repo 不符合這個條件：
-
-- Antigravity 版的 skill 放在 `antigravity/` 子資料夾，但它們要讀的原作規格、代理提示與 Python 腳本（約 900 個檔案）放在 repo 根目錄，也就是 `antigravity/` 的**外面**。只安裝 `antigravity/` 會少了這些檔案。
-- 如果把整個 repo 根目錄當成外掛，Antigravity 會把原作根目錄 `agents/` 裡給 Claude Code 用的代理檔當成子代理載入，格式與工具名稱都不對，可能讓子代理卡住。
-- 官方文件沒有寫 GitHub 安裝能不能指定子資料夾，我沒辦法確認。
-
-所以需要先把「Antigravity 版的 skill＋原作執行檔」組成一個完整的外掛資料夾，再交給 Antigravity 安裝。`install.py` 做的就是這件事，只用 Python 標準函式庫，不會安裝任何套件。**如果你拿到的是已經組好的 zip（裡面有 `ars-runtime/`），就完全不需要 Python。**
-
-### 方法一（建議）：Antigravity 原生安裝
-
-**1. 取得完整的外掛資料夾 `academic-research-skills-agy/`（裡面要有 `ars-runtime/`）**
-
-- 已經有 zip：解壓縮即可。
-- 從 GitHub repo：
-  ```bash
-  git clone https://github.com/Richie1129/academic-research-skills-antigravity
-  cd academic-research-skills-antigravity
-  python3 antigravity/install.py --bundle ../agy-bundle
-  ```
-  這一步只會在 `../agy-bundle/academic-research-skills-agy/` 組出外掛資料夾，不會安裝任何東西。
-
-**2. 交給 Antigravity 安裝（擇一）**
-
-| 你用的介面 | 做法 |
-|---|---|
-| Antigravity CLI 或 App | `agy plugin install <路徑>/academic-research-skills-agy` |
-| CLI 互動畫面 | `/plugin install <路徑>/academic-research-skills-agy` |
-| IDE，或想手動放 | 把整個 `academic-research-skills-agy/` 資料夾複製到 `~/.gemini/config/plugins/`（所有專案可用），或 `<你的專案>/.agents/plugins/`（只有這個專案可用） |
-
-可以先用 `agy plugin validate <路徑>/academic-research-skills-agy` 檢查（官方驗證指令）。
-
-用原生方式安裝時，skill 會用相對路徑找原作檔案：`skill 資料夾/../../ars-runtime`，也就是外掛資料夾裡的 `ars-runtime/`。我在模擬的安裝目錄裡確認過這個路徑解得到；但這個環境沒有 `agy` 指令，**`agy plugin install` 本身我沒有實際跑過**。
-
-### 方法二（選用）：用 `install.py` 一步安裝
+需要 git 和 Python 3.10 以上。`install.py` 只用 Python 內建功能，不會安裝任何套件。
 
 ```bash
-python3 install.py                 # 在外掛資料夾裡執行；從 repo 則是 python3 antigravity/install.py
+git clone https://github.com/Richie1129/academic-research-skills-antigravity
+cd academic-research-skills-antigravity
+python3 antigravity/install.py
+agy plugin validate ~/.gemini/config/plugins/academic-research-skills-agy
 ```
 
-它跟方法一的差別只有三點：會把原作檔案的**絕對路徑**直接寫進每個 skill 和子代理（不靠相對路徑推算）；可以選 `--layout loose`，把 skills/agents/rules 直接放進 Antigravity 的一般自訂目錄（給不讀外掛資料夾的版本用）；會記錄安裝了哪些檔案，之後可以用 `--uninstall` 乾淨移除。
+- 第三行把外掛裝到 `~/.gemini/config/plugins/academic-research-skills-agy/`，所有專案都能用（App、IDE、CLI 都讀這個位置）。它會組出完整的外掛資料夾，再把原作檔案的**絕對路徑**寫進每個 skill 和子代理。
+- 第四行是 Antigravity 官方的驗證指令，會檢查 `plugin.json`、skill 與子代理能不能被找到。加 `--strict` 時，警告也會讓它失敗。
+- 我在模擬的安裝目錄裡實際跑過安裝、移除和兩種安裝形式，都正常。這個環境沒有 `agy` 指令，所以**驗證指令沒有實際跑過**。
+
+其他選項：
 
 | 想要的安裝方式 | 指令 |
 |---|---|
-| 全域外掛（所有專案都能用） | `python3 install.py` |
-| 只裝在某個專案 | `python3 install.py --scope workspace --workspace "你的專案路徑"` |
-| 不用外掛形式，直接放 skills/agents/rules | 加 `--layout loose` |
-| 只組出外掛資料夾給方法一用 | `python3 install.py --bundle <輸出資料夾>` |
+| 只裝在某個專案（App、IDE 用） | `python3 antigravity/install.py --scope workspace --workspace "你的專案路徑"` |
+| 在某個專案的 **CLI** 使用 | 加 `--layout loose`（見下方說明） |
 | 先看會做什麼／覆蓋舊版 | 加 `--dry-run`／加 `--force` |
-| 移除 | 同樣的設定加 `--uninstall` |
+| 移除 | 用同樣的設定再加 `--uninstall` |
 
-安裝位置：外掛為 `~/.gemini/config/plugins/academic-research-skills-agy/` 或 `<專案>/.agents/plugins/academic-research-skills-agy/`；loose 為 `~/.gemini/config/{skills,agents,rules}/` ＋ `~/.gemini/config/ars-runtime/`（專案則是 `<專案>/.agents/` 底下同名資料夾）。
+**`--layout loose` 是什麼：** 不以外掛形式安裝，而是把 skills、子代理和規則直接放進 Antigravity 的一般自訂目錄（全域 `~/.gemini/config/{skills,agents,rules}/`，專案 `<專案>/.agents/{skills,agents,rules}/`），原作檔案放在同一層的 `ars-runtime/`。官方文件寫明 App 和 IDE 會讀專案裡的 `.agents/plugins/`，但 CLI 的說明只提到全域的 `~/.gemini/config/plugins/`。所以如果要在某個專案裡用 CLI，請用 `--scope workspace --layout loose`，因為 CLI 文件確定會讀專案的 `.agents/skills/`。
+
+### 為什麼不能直接 `agy plugin install` 這個 GitHub 網址
+
+官方文件說 `agy plugin install` 可以接 GitHub 網址，但外掛必須是一個自給自足的資料夾：`plugin.json`、`skills/`、`agents/`、`rules/` 都要在資料夾最上層。這個 repo 不符合：
+
+- Antigravity 版放在 `antigravity/` 子資料夾，但 skill 要讀的原作規格、代理提示和 Python 腳本（約 900 個檔案）在 repo 根目錄，不在這個資料夾裡。
+- 如果把整個 repo 根目錄當外掛，Antigravity 會把原作根目錄 `agents/` 裡給 Claude Code 用的代理檔當成子代理載入；格式和工具名稱都不對，可能讓子代理卡住。
+- 官方文件沒有寫 GitHub 安裝能不能指定子資料夾。
+
+所以需要先把「Antigravity 版＋原作檔案」組成完整的外掛資料夾，這就是 `install.py` 的工作。
+
+### 另一種做法：組出外掛資料夾，再用 Antigravity 原生指令安裝（未實測）
+
+```bash
+python3 antigravity/install.py --bundle ../agy-bundle      # 只組出資料夾，不安裝任何東西
+agy plugin install ../agy-bundle/academic-research-skills-agy
+```
+
+也可以不用 `agy`，直接把 `academic-research-skills-agy/` 整個資料夾複製到 `~/.gemini/config/plugins/`（或給 App、IDE 用的 `<專案>/.agents/plugins/`）。
+
+這種裝法不會寫入絕對路徑，skill 會用相對路徑 `skill 資料夾/../../ars-runtime` 找到外掛資料夾裡的 `ars-runtime/`；我檢查過這個路徑解得到。不過 **`agy plugin install` 這一步沒有實際跑過**。
+
+如果你拿到的已經是組好的外掛資料夾（例如別人給的 zip），解壓縮後直接做上面第二行即可，不需要 Python。repo 本身沒有放 zip。你可以在 GitHub 的 Releases 頁面自己建一個版本，把組好的資料夾壓成 zip 附上，方便別人下載。
 
 ### 裝完之後
 
 - 重新開 Antigravity 或開新對話（CLI 用 `/skills reload`）。輸入 `/` 應該看得到 `deep-research`、`ars-lit-review`、`taiwan-literature` 等。
-- **選用：** ARS 的確定性檢查（引用查核、流程完整性等）是 Python 腳本。要用的話，自己執行 `python3 -m pip install -r <外掛資料夾>/ars-runtime/requirements-dev.txt`（兩種安裝方法都不會替你裝套件）。沒裝時 skill 會照原作的降級流程，回報哪一步沒跑，不會假裝通過。
-- 要移除方法一裝的外掛：刪掉外掛資料夾，或用 Antigravity 的外掛管理畫面（`/plugin`）。
+- **選用：** ARS 的確定性檢查（引用查核、流程完整性等）是 Python 腳本。要用的話，自己執行 `python3 -m pip install -r <ARS_ROOT>/requirements-dev.txt`（`ARS_ROOT` 是外掛資料夾裡的 `ars-runtime/`，loose 形式則在 `skills/` 旁邊）。兩種安裝方法都不會替你裝套件。沒裝時 skill 會照原作的降級流程，回報哪一步沒跑，不會假裝通過。
+- 移除：`install.py` 裝的用 `--uninstall`；原生安裝的用 Antigravity 的外掛管理畫面（`/plugin`），或直接刪掉外掛資料夾。
 
 ### 登入需要帳號的資料庫（不用 .env、不存密碼）
 
@@ -155,7 +148,7 @@ python3 install.py                 # 在外掛資料夾裡執行；從 repo 則�
 | `ars-unmark-read` | 撤回閱讀登記 | `/ars-unmark-read 引用鍵` | 在閱讀紀錄 YAML 加一筆撤回 |
 | `ars-cache-invalidate` | 清掉某篇文獻的查核快取 | `/ars-cache-invalidate 引用鍵` | 刪除本機查核快取中的該筆資料 |
 
-以 `ars-` 開頭的 16 個 skill 是原作的斜線指令，只在你**明確輸入**該指令時才執行，各自會載入對應的主要 skill 並指定模式。
+以 `ars-` 開頭的 16 個 skill 是原作的斜線指令。其中 13 個在描述中寫明只在你**明確輸入**該指令時才執行，會載入對應的主要 skill 並指定模式；`ars-mark-read`、`ars-unmark-read`、`ars-cache-invalidate` 是流程紀錄的小工具，跟原作一樣沒有這個限制。
 
 ### 4.2 `deep-research`：深度研究
 
@@ -348,6 +341,8 @@ Claude Code → Antigravity 對照重點：`Read/Grep/Glob → read_file`、`Wri
 5. 「長對話壓縮後檢查執行紀錄」這類依賴 Claude Code 行為的觸發點，在 Antigravity 可能沒有對應訊號。
 6. 台灣來源的網址樣式與匯出格式，部分只從圖書館說明或搜尋索引確認，未在網站上實際看到（各 skill 的 `references/source_registry.md` 有「無法確認」清單）。本次建置環境的網路代理擋掉台灣政府與媒體網站，兩支腳本的實際連線沒有測到（離線與模擬伺服器測試都通過），第一次使用時請先各跑一次 `fetch` / `search-urls`。
 7. Antigravity 規格來自 2026 年 12 月 antigravity.google 的官方文件（skills、subagents、plugins、build plugins、hooks、rules、Claude Code 遷移指南）。官方標示 workflows 已淘汰，所以原作的指令改成 skill。這個建置環境沒有 `agy` 指令，**`agy plugin install` 與 `agy plugin validate` 沒有實際執行過**；外掛資料夾結構與相對路徑是照官方文件做、並在模擬目錄中檢查過。如果你的 Antigravity 版本不載入外掛資料夾，請改用 `python3 install.py --layout loose`。
+8. **工具名稱 `search_web`：** 子代理 `ars-role-runner` 的工具清單裡有 `search_web`。這個名稱出自官方 Claude Code 遷移指南的工具對照表，但官方子代理文件的範例沒有列出它。官方提醒工具名稱寫錯可能讓子代理卡住；如果你遇到 `ars-role-runner` 卡住，可以先把這一行從 `agents/ars-role-runner.md` 拿掉。
+9. **只能手動觸發的 13 個 `ars-*` 指令：** 原作用 Claude Code 的 `disable-model-invocation` 欄位，限制 16 個指令中的 13 個只能手動呼叫（`ars-mark-read`、`ars-unmark-read`、`ars-cache-invalidate` 在原作就沒有這個限制，維持原樣）。Antigravity 的 skill 文件只寫了 `name` 和 `description` 兩個欄位，沒有對應的設定，所以改成在描述中寫明「只在使用者明確輸入時執行」。沒加上這個未記載的欄位，是為了避免驗證警告。
 
 ## 8. 授權與致謝
 

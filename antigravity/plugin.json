@@ -2,10 +2,9 @@
   "name": "academic-research-skills-agy",
   "displayName": "Academic Research Skills for Antigravity (with Taiwan sources)",
   "version": "3.24.5-agy.1",
-  "description": "Unofficial adaptation of Academic Research Skills v3.24.5 by Cheng-I Wu (CC BY-NC 4.0) for Google Antigravity: research, write, review, revise and finalize academic papers, plus Taiwan-local literature (Airiti, TSSCI/THCI, NCL, NDLTD) and Taiwan government policy/news context.",
+  "description": "Unofficial Antigravity adaptation of Academic Research Skills (Cheng-I Wu, CC BY-NC 4.0) with Taiwanese literature, TSSCI and policy-news sources.",
   "suggestedPrompts": [
     "/deep-research 研究生成式 AI 對高等教育評量的影響，並納入台灣本土文獻",
-    "/ars-lit-review 幫我把這些文獻整理成文獻回顧",
     "/taiwan-literature 搜尋「自主學習」相關的 TSSCI 教育期刊論文",
     "/taiwan-policy-news 整理教育部近一年有關數位學習的政策新聞"
   ],

@@ -19,6 +19,7 @@ Standard library only. Works on macOS, Linux and Windows.
 """
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -37,14 +38,38 @@ def base_dir(scope, workspace):
     return Path(workspace).expanduser().resolve() / ".agents"
 
 
+# Each source file states ARS_ROOT twice: a relative rule (used when the folder is installed
+# as-is, e.g. by `agy plugin install`) and a __ARS_ROOT__ placeholder. On install we replace the
+# whole statement with exactly one absolute path, so no file carries two contradictory paths.
+_ROOT_PATTERNS = [
+    # main and command skills
+    re.compile(r"ARS_ROOT = `<this skill's folder>/\.\./\.\./ars-runtime` \(the installer may have "
+               r"written the absolute path here: ARS_ROOT=__ARS_ROOT__\)"),
+    # taiwan-literature / taiwan-policy-news (wrapped over several lines)
+    re.compile(r"`ARS_ROOT` = `<this skill's folder>/\.\./\.\./ars-runtime`\.\s+The installer may write "
+               r"the absolute\s+path here: `ARS_ROOT=__ARS_ROOT__` \(if (?:it still reads|the placeholder is "
+               r"still) `__ARS_ROOT__`, use the\s+relative\s+rule\)\."),
+    # subagents
+    re.compile(r"ARS_ROOT = __ARS_ROOT__ \(if that still reads as a placeholder, use the ARS_ROOT path "
+               r"(?:the caller gave|given) in your prompt\)"),
+]
+
+
 def fill_placeholder(paths, ars_root):
     root = ars_root.as_posix()
+    stated = f"ARS_ROOT = `{root}` (absolute path written by the installer)"
     for p in paths:
         if p.suffix != ".md" or not p.is_file():
             continue
         text = p.read_text(encoding="utf-8")
+        if PLACEHOLDER not in text:
+            continue
+        for pat in _ROOT_PATTERNS:
+            text = pat.sub(lambda m: stated + ("." if m.group(0).endswith(".") else ""), text)
         if PLACEHOLDER in text:
-            p.write_text(text.replace(PLACEHOLDER, root), encoding="utf-8")
+            print(f"  note: plain placeholder replaced in {p}")
+            text = text.replace(PLACEHOLDER, root)
+        p.write_text(text, encoding="utf-8")
 
 
 EXCLUDE_TOP = {".git", ".github", ".claude", ".claude-plugin", "hooks", "evals", "tests", "audits",

@@ -10,7 +10,7 @@ for non-commercial use only. It is not endorsed by the original author or by Goo
 ### New files
 - `plugin.json` — Antigravity plugin manifest.
 - `install.py` — stdlib-only installer (plugin or loose layout, global or workspace scope, `--bundle` to build a self-contained plugin folder for `agy plugin install`,
-  writes the absolute ARS_ROOT into installed Markdown, can uninstall).
+  replaces each file's ARS_ROOT statement with one absolute path on install, can uninstall).
 - `README.md` (Traditional Chinese), this file.
 - `skills/deep-research`, `skills/academic-paper`, `skills/academic-paper-reviewer`,
   `skills/academic-pipeline`, `skills/sr-screener` — rewritten SKILL.md files under the
