@@ -1,3 +1,5 @@
+> **Google Antigravity 版（非官方改作）**：本 repo 的 [`antigravity/`](antigravity/) 資料夾是把 ARS 改寫成 Google Antigravity 可用的版本，另加台灣本土文獻、TSSCI、政府政策新聞與天下雜誌來源。安裝：`python3 antigravity/install.py`，說明見 [`antigravity/README.md`](antigravity/README.md)。以下為原作 README（CC BY-NC 4.0，作者 Cheng-I Wu）。
+
 # Academic Research Skills for Claude Code
 
 [![Version](https://img.shields.io/badge/version-v3.24.5-blue)](https://github.com/Imbad0202/academic-research-skills/releases/tag/v3.24.5)
